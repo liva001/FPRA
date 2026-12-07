@@ -98,8 +98,9 @@ docs/                  telemetry-contract.md, qa-report.md, level-audit.md, CHAN
 | --- | --- |
 | G0 kontrak beku | lulus — 3 berkas terbentuk, `verify_logs` 0 pelanggaran |
 | G1 vertical slice E1 | lulus — E1 lengkap dengan ONSET radius, hide, catch, respawn |
-| G2 enam encounter | lulus — E1–E6 berurutan/terbalik, empat jalur, tanpa celah log |
-| G3 pilot-ready | **sebagian** — AutoPilot & validator siap; determinisme 2 sesi dan uji keseimbangan 120 sesi belum dijalankan |
-| G4 build beku | belum — tersedia `v1.0.0-rc` + tag git |
+| G2 enam encounter | lulus — E1–E6 berurutan dan terbalik (dua sesi `valid: true`) |
+| G3 pilot-ready | **sebagian** — AutoPilot & validator siap; 5 sesi berturut-turut dan uji keseimbangan 120 sesi belum semua dijalankan |
+| G4 build beku | belum — tersedia `v1.0.0-rc` (tag `v1.0.0-rc`, commit `8d9a938`) |
 
-Rincian angka ada di [`docs/qa-report.md`](docs/qa-report.md).
+Rincian angka ada di [`docs/qa-report.md`](docs/qa-report.md) dan
+[`docs/acceptance-results.md`](docs/acceptance-results.md).

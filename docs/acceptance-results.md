@@ -17,8 +17,13 @@ Perintah per sesi:
 | --- | --- | --- | --- | --- | --- | --- |
 | P090-S01 | A | flee | 820 s | **E1–E6 (6/6)** | 0 pelanggaran | **valid: true** |
 | P091-S01 | B | hide | 820 s | E6→E2 (5/6; E1 dipotong batas waktu) | 2 pelanggaran (E1 tanpa END, satu celah 1,15 s) | **valid: true** (5 encounter, celah < 2 s) |
-| P093-S01 | A | approach | — | — | belum dijalankan | — |
-| P092-S01 | A | freeze | — | — | belum dijalankan | — |
+| P092-S01 | A | freeze | 1000 s | E1–E6 (sedang berjalan) | — | sedang berjalan |
+| P093-S01 | B | flee | — | — | belum dijalankan | — |
+| P094-S01 | A | approach | — | — | belum dijalankan | — |
+
+> Sesi P092–P094 dijalankan otomatis setelah laporan ini ditulis; hasilnya
+> ditambahkan ke berkas ini bila tersedia. Lokasi keluaran mentah:
+> `../.tmp/batch_results3.txt` (relatif terhadap folder kerja proyek).
 
 Keluaran pipeline P090-S01:
 
