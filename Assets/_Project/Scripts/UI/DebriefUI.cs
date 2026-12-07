@@ -16,6 +16,8 @@ namespace FfhfGame.UI
         GameObject _root;
         Text _summary;
         bool _shown;
+        float _shownAt;
+        bool _ending;
 
         void Start()
         {
@@ -27,13 +29,19 @@ namespace FfhfGame.UI
         void Update()
         {
             var flow = SessionFlow.Instance;
-            if (flow == null || _shown) return;
-            if (flow.LevelFinished) Show();
+            if (flow == null) return;
+            if (!_shown && flow.LevelFinished) Show();
+            // Jangan memakai Invoke: Time.timeScale = 0 membuat Invoke tidak pernah
+            // berjalan, sehingga sesi QA tidak pernah menutup debrief.
+            if (_shown && !_ending && SessionConfig.AutopilotEnabled &&
+                Time.unscaledTime - _shownAt > 1f)
+                EndSession();
         }
 
         void Show()
         {
             _shown = true;
+            _shownAt = Time.unscaledTime;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 0f;
@@ -60,15 +68,12 @@ namespace FfhfGame.UI
 
             UiKit.Button(_root.transform, "EndButton", "AKHIRI SESI", new Vector2(360f, 70f),
                 new Vector2(0f, -300f), EndSession);
-
-            if (SessionConfig.AutopilotEnabled)
-                Invoke(nameof(AutoEnd), 1.0f);
         }
-
-        void AutoEnd() => EndSession();
 
         void EndSession()
         {
+            if (_ending) return;
+            _ending = true;
             CancelInvoke();
             Time.timeScale = 1f;
             if (SessionFlow.Instance != null)

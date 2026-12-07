@@ -1,17 +1,23 @@
 # Audit geometri 10_Level01
-Titik diperiksa: 1539
+Titik diperiksa: 1541
 
 ## Zona encounter
 | eid | ancaman | x | z | jarak onset desain | jarak lemari terdekat | lubang lantai di rute |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | T1 | 9.0 | 22.0 | 8.5 | 5.4 | |
-| E2 | T2 | 46.0 | 266.0 | 20.7 | 5.4 | |
-| E3 | T3 | 84.5 | 510.0 | 13.6 | 18.6 | |
-| E4 | T4 | 109.0 | 754.0 | 9.5 | 13.9 | |
-| E5 | T5 | 143.5 | 998.0 | 19.7 | 5.4 | |
-| E6 | T6 | 189.5 | 1242.0 | 18.7 | 5.4 | |
+| E1 | T1 | 9.0 | 22.0 | 8.5 | 9.0 | |
+| E2 | T2 | 46.0 | 266.0 | 20.7 | 9.0 | |
+| E3 | T3 | 84.5 | 510.0 | 13.6 | 26.8 | |
+| E4 | T4 | 109.0 | 754.0 | 9.5 | 21.9 | |
+| E5 | T5 | 143.5 | 998.0 | 19.7 | 9.0 | |
+| E6 | T6 | 189.5 | 1242.0 | 18.7 | 9.0 | |
 
 ## Lubang lantai
+- koridor terbuka di (2.0, 9.0): kiri=False kanan=True
+- koridor terbuka di (2.0, 10.0): kiri=False kanan=True
+- koridor terbuka di (2.0, 11.0): kiri=False kanan=True
+- koridor terbuka di (2.4, 15.6): kiri=False kanan=True
+- koridor terbuka di (2.6, 16.4): kiri=False kanan=True
+- koridor terbuka di (2.7, 17.3): kiri=False kanan=True
 - koridor terbuka di (2.8, 18.2): kiri=False kanan=False
 - koridor terbuka di (2.9, 19.1): kiri=False kanan=False
 - koridor terbuka di (3.0, 20.0): kiri=False kanan=False
@@ -47,23 +53,15 @@ Titik diperiksa: 1539
 - koridor terbuka di (25.3, 26.7): kiri=True kanan=False
 - koridor terbuka di (25.4, 27.6): kiri=True kanan=False
 - koridor terbuka di (25.6, 28.4): kiri=True kanan=False
-- koridor terbuka di (25.7, 29.3): kiri=False kanan=False
-- koridor terbuka di (25.8, 30.2): kiri=False kanan=False
-- koridor terbuka di (25.9, 31.1): kiri=False kanan=False
-- koridor terbuka di (26.0, 32.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 32.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 33.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 34.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 35.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 36.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 37.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 38.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 39.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 40.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 41.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 42.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 42.0): kiri=False kanan=False
-- koridor terbuka di (26.0, 43.0): kiri=False kanan=False
+- koridor terbuka di (26.0, 37.0): kiri=False kanan=True
+- koridor terbuka di (26.0, 38.0): kiri=False kanan=True
+- koridor terbuka di (26.0, 39.0): kiri=False kanan=True
+- koridor terbuka di (26.0, 253.0): kiri=False kanan=True
+- koridor terbuka di (26.0, 254.0): kiri=False kanan=True
+- koridor terbuka di (26.0, 255.0): kiri=False kanan=True
+- koridor terbuka di (26.4, 259.6): kiri=False kanan=True
+- koridor terbuka di (26.6, 260.4): kiri=False kanan=True
+- koridor terbuka di (26.7, 261.3): kiri=False kanan=True
 - koridor terbuka di (26.8, 262.2): kiri=False kanan=False
 - koridor terbuka di (26.9, 263.1): kiri=False kanan=False
 - koridor terbuka di (27.0, 264.0): kiri=False kanan=False
@@ -125,23 +123,15 @@ Titik diperiksa: 1539
 - koridor terbuka di (75.3, 270.7): kiri=True kanan=False
 - koridor terbuka di (75.4, 271.6): kiri=True kanan=False
 - koridor terbuka di (75.6, 272.4): kiri=True kanan=False
-- koridor terbuka di (75.7, 273.3): kiri=False kanan=False
-- koridor terbuka di (75.8, 274.2): kiri=False kanan=False
-- koridor terbuka di (75.9, 275.1): kiri=False kanan=False
-- koridor terbuka di (76.0, 276.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 276.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 277.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 278.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 279.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 280.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 281.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 282.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 283.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 284.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 285.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 286.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 286.0): kiri=False kanan=False
-- koridor terbuka di (76.0, 287.0): kiri=False kanan=False
+- koridor terbuka di (76.0, 281.0): kiri=False kanan=True
+- koridor terbuka di (76.0, 282.0): kiri=False kanan=True
+- koridor terbuka di (76.0, 283.0): kiri=False kanan=True
+- koridor terbuka di (76.0, 497.0): kiri=False kanan=True
+- koridor terbuka di (76.0, 498.0): kiri=False kanan=True
+- koridor terbuka di (76.0, 499.0): kiri=False kanan=True
+- koridor terbuka di (76.4, 503.6): kiri=False kanan=True
+- koridor terbuka di (76.6, 504.4): kiri=False kanan=True
+- koridor terbuka di (76.7, 505.3): kiri=False kanan=True
 - koridor terbuka di (76.8, 506.2): kiri=False kanan=False
 - koridor terbuka di (76.9, 507.1): kiri=False kanan=False
 - koridor terbuka di (77.0, 508.0): kiri=False kanan=False
@@ -179,23 +169,15 @@ Titik diperiksa: 1539
 - koridor terbuka di (102.3, 514.7): kiri=True kanan=False
 - koridor terbuka di (102.4, 515.6): kiri=True kanan=False
 - koridor terbuka di (102.6, 516.4): kiri=True kanan=False
-- koridor terbuka di (102.7, 517.3): kiri=False kanan=False
-- koridor terbuka di (102.8, 518.2): kiri=False kanan=False
-- koridor terbuka di (102.9, 519.1): kiri=False kanan=False
-- koridor terbuka di (103.0, 520.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 520.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 521.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 522.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 523.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 524.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 525.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 526.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 527.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 528.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 529.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 530.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 530.0): kiri=False kanan=False
-- koridor terbuka di (103.0, 531.0): kiri=False kanan=False
+- koridor terbuka di (103.0, 525.0): kiri=False kanan=True
+- koridor terbuka di (103.0, 526.0): kiri=False kanan=True
+- koridor terbuka di (103.0, 527.0): kiri=False kanan=True
+- koridor terbuka di (103.0, 741.0): kiri=False kanan=True
+- koridor terbuka di (103.0, 742.0): kiri=False kanan=True
+- koridor terbuka di (103.0, 743.0): kiri=False kanan=True
+- koridor terbuka di (103.4, 747.6): kiri=False kanan=True
+- koridor terbuka di (103.6, 748.4): kiri=False kanan=True
+- koridor terbuka di (103.7, 749.3): kiri=False kanan=True
 - koridor terbuka di (103.8, 750.2): kiri=False kanan=False
 - koridor terbuka di (103.9, 751.1): kiri=False kanan=False
 - koridor terbuka di (104.0, 752.0): kiri=False kanan=False
@@ -229,26 +211,18 @@ Titik diperiksa: 1539
 - koridor terbuka di (124.3, 758.7): kiri=True kanan=False
 - koridor terbuka di (124.4, 759.6): kiri=True kanan=False
 - koridor terbuka di (124.6, 760.4): kiri=True kanan=False
-- koridor terbuka di (124.7, 761.3): kiri=False kanan=False
-- koridor terbuka di (124.8, 762.2): kiri=False kanan=False
-- koridor terbuka di (124.9, 763.1): kiri=False kanan=False
-- koridor terbuka di (125.0, 764.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 764.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 765.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 766.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 767.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 768.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 769.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 770.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 771.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 772.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 773.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 774.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 774.0): kiri=False kanan=False
-- koridor terbuka di (125.0, 775.0): kiri=False kanan=False
+- koridor terbuka di (125.0, 769.0): kiri=False kanan=True
+- koridor terbuka di (125.0, 770.0): kiri=False kanan=True
+- koridor terbuka di (125.0, 771.0): kiri=False kanan=True
+- koridor terbuka di (125.0, 979.0): kiri=True kanan=False
+- koridor terbuka di (125.0, 980.0): kiri=True kanan=False
+- koridor terbuka di (125.0, 981.0): kiri=True kanan=False
+- koridor terbuka di (125.0, 985.0): kiri=False kanan=True
+- koridor terbuka di (125.0, 986.0): kiri=False kanan=True
 - koridor terbuka di (125.0, 987.0): kiri=False kanan=True
-- koridor terbuka di (125.0, 988.0): kiri=False kanan=True
-- koridor terbuka di (125.0, 988.0): kiri=False kanan=True
+- koridor terbuka di (125.4, 991.6): kiri=False kanan=True
+- koridor terbuka di (125.6, 992.4): kiri=False kanan=True
+- koridor terbuka di (125.7, 993.3): kiri=False kanan=True
 - koridor terbuka di (125.8, 994.2): kiri=False kanan=False
 - koridor terbuka di (125.9, 995.1): kiri=False kanan=False
 - koridor terbuka di (126.0, 996.0): kiri=False kanan=False
@@ -306,23 +280,15 @@ Titik diperiksa: 1539
 - koridor terbuka di (171.3, 1002.7): kiri=True kanan=False
 - koridor terbuka di (171.4, 1003.6): kiri=True kanan=False
 - koridor terbuka di (171.6, 1004.4): kiri=True kanan=False
-- koridor terbuka di (171.7, 1005.3): kiri=False kanan=False
-- koridor terbuka di (171.8, 1006.2): kiri=False kanan=False
-- koridor terbuka di (171.9, 1007.1): kiri=False kanan=False
-- koridor terbuka di (172.0, 1008.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1008.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1009.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1010.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1011.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1012.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1013.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1014.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1015.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1016.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1017.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1018.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1018.0): kiri=False kanan=False
-- koridor terbuka di (172.0, 1019.0): kiri=False kanan=False
+- koridor terbuka di (172.0, 1013.0): kiri=False kanan=True
+- koridor terbuka di (172.0, 1014.0): kiri=False kanan=True
+- koridor terbuka di (172.0, 1015.0): kiri=False kanan=True
+- koridor terbuka di (172.0, 1229.0): kiri=False kanan=True
+- koridor terbuka di (172.0, 1230.0): kiri=False kanan=True
+- koridor terbuka di (172.0, 1231.0): kiri=False kanan=True
+- koridor terbuka di (172.4, 1235.6): kiri=False kanan=True
+- koridor terbuka di (172.6, 1236.4): kiri=False kanan=True
+- koridor terbuka di (172.7, 1237.3): kiri=False kanan=True
 - koridor terbuka di (172.8, 1238.2): kiri=False kanan=False
 - koridor terbuka di (172.9, 1239.1): kiri=False kanan=False
 - koridor terbuka di (173.0, 1240.0): kiri=False kanan=False
@@ -378,20 +344,6 @@ Titik diperiksa: 1539
 - koridor terbuka di (216.3, 1246.7): kiri=True kanan=False
 - koridor terbuka di (216.4, 1247.6): kiri=True kanan=False
 - koridor terbuka di (216.6, 1248.4): kiri=True kanan=False
-- koridor terbuka di (216.7, 1249.3): kiri=False kanan=False
-- koridor terbuka di (216.8, 1250.2): kiri=False kanan=False
-- koridor terbuka di (216.9, 1251.1): kiri=False kanan=False
-- koridor terbuka di (217.0, 1252.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1252.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1253.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1254.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1255.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1256.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1257.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1258.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1259.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1260.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1261.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1262.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1262.0): kiri=False kanan=False
-- koridor terbuka di (217.0, 1263.0): kiri=False kanan=False
+- koridor terbuka di (217.0, 1257.0): kiri=False kanan=True
+- koridor terbuka di (217.0, 1258.0): kiri=False kanan=True
+- koridor terbuka di (217.0, 1259.0): kiri=False kanan=True

@@ -2,6 +2,30 @@
 
 Format: versi, tanggal, perubahan, alasan. Satu baris per butir.
 
+## v1.1.0-rc — 2026-12-07
+
+**Jeda (ADR-002, menggantikan ADR-001)**
+- Jeda diizinkan di mana saja, termasuk di dalam encounter. `PAUSE`/`RESUME` kini
+  membawa `eid`; sampler tetap menulis 10 Hz dengan `move=rot=0`; jam telemetri tetap
+  berjalan sehingga lama jeda terukur.
+- Fitur baru per encounter: `pz_count`, `pz_total_s`, `pz_frac` (kolom 24–26).
+  Jendela `W`/`A` dihitung dalam waktu aktif; jeda diputus dari rentetan freeze dan
+  dipetakan ke **flight** pada kategori dominan. *Alasan:* peserta berhak menjeda,
+  dan menghindar dengan menjeda adalah data — bukan sampel yang hilang.
+
+**Koridor kabur (opsi a)**
+- Cabang koridor baru per encounter (barat → utara → timur) dengan portal `escape`
+  di kedua mulut. `fl_route_escape` kini terukur (sebelumnya konstan 0).
+- Ruang gelap E5 dipindah ke sisi timur agar tidak bertabrakan dengan mulut cabang.
+
+**Perbaikan lain**
+- Latch visibilitas 150 ms di `ThreatWatcher`: ONSET tidak lagi "hilang" dari sampel
+  (selisih onset pipeline vs event turun dari 11,6 s menjadi 17 ms).
+- Penyelesaian level berbasis posisi (`LevelFlow.finishZ*`) sebagai cadangan trigger;
+  debrief auto-end memakai waktu nyata (bukan `Invoke` dengan `timeScale = 0`).
+- Validasi: P095-S01 (6/6 encounter, dengan jeda 4 s dan koridor kabur) →
+  `verify_logs` 0 pelanggaran, pipeline `valid: true`, 0 celah, 0 duplikasi.
+
 ## v1.0.0-rc — 2026-12-07
 
 **Kerangka & telemetri**

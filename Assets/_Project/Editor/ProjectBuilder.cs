@@ -393,6 +393,8 @@ namespace FfhfGame.EditorTools
             flow.finishB = data.finishB;
             flow.pathA = data.path;
             flow.zones = data.zones;
+            flow.finishZNorth = data.finishZNorth;
+            flow.finishZSouth = data.finishZSouth;
 
             foreach (var gate in new[] { data.finishA, data.finishB })
                 if (gate != null) gate.level = flow;

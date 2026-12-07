@@ -45,6 +45,7 @@ namespace FfhfTelemetry
         bool _onsetFired;
         string _lastState = "";
         bool _active;
+        float _visibleLatchUntil;
 
         void Awake()
         {
@@ -60,6 +61,7 @@ namespace FfhfTelemetry
             {
                 Visible = false;
                 Distance = float.NaN;
+                _visibleLatchUntil = 0f;
             }
         }
 
@@ -90,9 +92,16 @@ namespace FfhfTelemetry
 
             string eid = TelemetryState.CurrentEncounter;
 
+            // Latch 150 ms: satu frame "terlihat" (mis. saat pemain menoleh cepat)
+            // harus tetap muncul pada sampel 10 Hz berikutnya. Tanpa latch, ONSET
+            // bisa tercatat di event tetapi `thr_vis` seluruh sampel 0, sehingga
+            // pipeline menghitung ulang onset jauh lebih lambat (mismatch > 500 ms).
+            if (Visible) _visibleLatchUntil = Time.time + 0.15f;
+            bool reportedVisible = Visible || Time.time < _visibleLatchUntil;
+
             TelemetryState.CurrentThreatId = threatId;
             TelemetryState.CurrentThreatDistance = Distance;
-            TelemetryState.CurrentThreatVisible = Visible ? 1 : 0;
+            TelemetryState.CurrentThreatVisible = reportedVisible ? 1 : 0;
             TelemetryState.CurrentThreatState = state;
 
             if (Visible != _wasVisible)

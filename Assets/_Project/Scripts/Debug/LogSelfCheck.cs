@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using FfhfGame.Core;
 using FfhfTelemetry;
 using UnityEngine;
 
@@ -45,6 +46,8 @@ namespace FfhfGame.DebugTools
             sb.Append(" gaps=").Append(gaps.ToString(CultureInfo.InvariantCulture));
             sb.Append(" max_gap_ms=").Append(maxGap.ToString("F0", CultureInfo.InvariantCulture));
             sb.Append(" fps_med=").Append(medianFps.ToString("F1", CultureInfo.InvariantCulture));
+            sb.Append(" pauses=").Append(PauseMenu.TotalPauses.ToString(CultureInfo.InvariantCulture));
+            sb.Append(" pause_s=").Append(PauseMenu.TotalPausedSeconds.ToString("F1", CultureInfo.InvariantCulture));
             return sb.ToString();
         }
 

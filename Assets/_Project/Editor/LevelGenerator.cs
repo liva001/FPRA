@@ -39,6 +39,8 @@ namespace FfhfGame.EditorTools
             public LevelFinishTrigger finishA;   // aktif saat order A (selatan → utara)
             public LevelFinishTrigger finishB;   // aktif saat order B (utara → selatan)
             public EncounterZone[] zones = new EncounterZone[0];
+            public float finishZNorth = 0f;
+            public float finishZSouth = 0f;
         }
 
         public class TutorialData
@@ -122,10 +124,12 @@ namespace FfhfGame.EditorTools
                 }
             }
 
-            data.finishA = FinishGate(root, "Finish_North", new Vector3(x + 2f, 1.5f, z - 6f));
-            data.finishB = FinishGate(root, "Finish_South", new Vector3(2f, 1.5f, -20f));
+            data.finishA = FinishGate(root, "Finish_North", new Vector3(x + 2f, 1.5f, z - 10f));
+            data.finishZNorth = z - 24f;
+            data.finishZSouth = -11f;
+            data.finishB = FinishGate(root, "Finish_South", new Vector3(2f, 1.5f, -12f));
             data.spawnB = Node(root, "Spawn_B", new Vector3(x + 2f, 0.05f, z - 10f), 180f);
-            path.Add(new Vector3(x + 2f, 0f, z - 6f));
+            path.Add(new Vector3(x + 2f, 0f, z - 4f));
 
             var min = new Vector3(float.MaxValue, 0f, float.MaxValue);
             var max = new Vector3(float.MinValue, 0f, float.MinValue);
@@ -162,33 +166,42 @@ namespace FfhfGame.EditorTools
             Slab(g, x0, cx1, cz0, cz1, "FloorCross");
             Slab(g, x0 + L - Width, cx1, nz0, nz1, "FloorNorth");
 
-            // ---- dinding kaki selatan (dengan bukaan lemari) ----
+            // ---- dinding kaki selatan ----
+            // Tiga bukaan: koridor kabur (8..12), lemari (15,5..17,9), dan untuk E5
+            // ruang gelap di sisi TIMUR (2..6).
             float closetS = z0 + 16.7f;   // titik tengah bukaan lemari selatan
             float closetN = nz0 + 1.3f;   // cermin: 180° terhadap pusat lorong melintang
+            float escInA = z0 + 8f;       // mulut koridor kabur (barat)
+            float escInB = z0 + 12f;
+
+            WallZ(g, x0 - 0.15f, z0, escInA, "SouthWestA");
+            WallZ(g, x0 - 0.15f, escInB, closetS - 1.2f, "SouthWestB");
+            WallZ(g, x0 - 0.15f, closetS + 1.2f, cz0, "SouthWestC");
 
             if (e == 5)
             {
-                // bukaan ke ruang gelap
-                WallZ(g, x0 - 0.15f, z0, z0 + 10.5f, "SouthWestA");
-                WallZ(g, x0 - 0.15f, z0 + 12.5f, closetS - 1.2f, "SouthWestB");
-                WallZ(g, x0 - 0.15f, closetS + 1.2f, cz0, "SouthWestC");
+                // bukaan ruang gelap di dinding timur
+                WallZ(g, x0 + Width + 0.15f, z0, z0 + 2f, "SouthEastA");
+                WallZ(g, x0 + Width + 0.15f, z0 + 6f, cz0, "SouthEastB");
             }
             else
             {
-                WallZ(g, x0 - 0.15f, z0, closetS - 1.2f, "SouthWestA");
-                WallZ(g, x0 - 0.15f, closetS + 1.2f, cz0, "SouthWestB");
+                WallZ(g, x0 + Width + 0.15f, z0, cz0, "SouthEast");
             }
-            WallZ(g, x0 + Width + 0.15f, z0, cz0, "SouthEast");
 
             // ---- dinding lorong melintang (tanpa bukaan lemari) ----
             WallX(g, cz0 - 0.15f, x0 + Width, cx1, "CrossSouth");
             WallX(g, cz1 + 0.15f, x0 + Width, cx1 - Width, "CrossNorth");
             WallZ(g, cx1 + 0.15f, cz0, cz1, "CrossEast");
 
-            // ---- dinding kaki utara (dengan bukaan lemari cermin) ----
-            WallZ(g, cx1 - Width - 0.15f, nz0, nz1, "NorthWest");
+            // ---- dinding kaki utara (bukaan lemari cermin + mulut koridor kabur) ----
+            WallZ(g, cx1 - Width - 0.15f, nz0, nz0 + 10f, "NorthWestA");
+            WallZ(g, cx1 - Width - 0.15f, nz0 + 14f, nz1, "NorthWestB");
             WallZ(g, cx1 + 0.15f, nz0, closetN - 1.2f, "NorthEastA");
             WallZ(g, cx1 + 0.15f, closetN + 1.2f, nz1, "NorthEastB");
+
+            // ---- koridor kabur (jalur flight yang hanya dimasuki saat melarikan diri) ----
+            BuildEscapeBranch(g, x0, z0, cx1, cz0);
 
             // ---- lemari (dua, simetris 180°) ----
             WallClosetZ(g, x0, closetS, -1f);
@@ -213,8 +226,11 @@ namespace FfhfGame.EditorTools
             }
 
             // ---- portal ----
-            PortalAt(g, "Portal_" + eid + "_EscapeS", new Vector3(x0 + 2f, 1.5f, z0 + 6f), RouteKind.escape, Width);
-            PortalAt(g, "Portal_" + eid + "_EscapeN", new Vector3(cx1 - 2f, 1.5f, nz1 - 6f), RouteKind.escape, Width);
+            // Portal kabur berdiri melintang di MULUT koridor kabur (barat & timur),
+            // jadi hanya dilalui pemain yang benar-benar melarikan diri — bukan saat
+            // masuk encounter. Inilah yang membuat `fl_route_escape` terukur.
+            PortalAtX(g, "Portal_" + eid + "_EscapeS", new Vector3(x0 + 0.4f, 1.5f, z0 + 10f), RouteKind.escape);
+            PortalAtX(g, "Portal_" + eid + "_EscapeN", new Vector3(cx1 - Width + 0.4f, 1.5f, z0 + 38f), RouteKind.escape);
 
             if (e == 5)
             {
@@ -281,9 +297,12 @@ namespace FfhfGame.EditorTools
             };
             zone.routeEscape = new[]
             {
-                new Vector3(x0 + 2f, 0f, z0 + 2f),
-                new Vector3(x0 + 2f, 0f, z0 - 8f),
-                new Vector3(x0 + 2f, 0f, z0 - 18f),
+                new Vector3(x0 + 2f, 0f, z0 + 10f),
+                new Vector3(x0 - 6f, 0f, z0 + 10f),
+                new Vector3(x0 - 6f, 0f, z0 + 38f),
+                new Vector3(cx1 - 6f, 0f, z0 + 38f),
+                new Vector3(cx1 - 2f, 0f, z0 + 42f),
+                new Vector3(cx1 - 2f, 0f, z0 + 54f),
             };
             zone.routeInB = new[]
             {
@@ -300,9 +319,12 @@ namespace FfhfGame.EditorTools
             };
             zone.routeEscapeB = new[]
             {
-                new Vector3(cx1 - 2f, 0f, nz1 - 2f),
-                new Vector3(cx1 - 2f, 0f, nz1 + 8f),
-                new Vector3(cx1 - 2f, 0f, nz1 + 18f),
+                new Vector3(cx1 - 2f, 0f, z0 + 38f),
+                new Vector3(cx1 - 6f, 0f, z0 + 38f),
+                new Vector3(x0 - 6f, 0f, z0 + 38f),
+                new Vector3(x0 - 6f, 0f, z0 + 10f),
+                new Vector3(x0 + 2f, 0f, z0 + 10f),
+                new Vector3(x0 + 2f, 0f, z0 - 12f),
             };
 
             return zone;
@@ -425,6 +447,53 @@ namespace FfhfGame.EditorTools
             return portal;
         }
 
+        /// <summary>Portal yang berdiri melintang pada koridor berarah X (tipis di sumbu X).</summary>
+        static RoutePortal PortalAtX(Transform parent, string name, Vector3 pos, RouteKind kind)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(0.8f, 3f, Width + 2f);
+            var portal = go.AddComponent<RoutePortal>();
+            portal.portalId = name;
+            portal.kind = kind;
+            return portal;
+        }
+
+        /// <summary>
+        /// Koridor kabur: cabang dari kaki selatan ke barat, lalu utara, lalu timur
+        /// menembus kaki utara. Hanya jalur "flight" yang memasukinya, sehingga portal
+        /// di mulutnya hanya tercatat oleh pemain yang benar-benar melarikan diri.
+        /// </summary>
+        static void BuildEscapeBranch(Transform parent, float x0, float z0, float cx1, float cz0)
+        {
+            float zIn0 = z0 + 8f, zIn1 = z0 + 12f;
+            float bx0 = x0 - 8f, bx1 = x0 - 4f;
+            float cz0b = z0 + 36f, cz1b = z0 + 40f;
+
+            Slab(parent, bx0, x0, zIn0, zIn1, "EscEntry");
+            Box(parent, "EscEntryS", new Vector3((bx0 + x0) * 0.5f, Height * 0.5f, zIn0 - 0.15f),
+                new Vector3(x0 - bx0, Height, 0.3f), M.wall, _occlusion);
+            Box(parent, "EscEntryN", new Vector3((bx1 + x0) * 0.5f, Height * 0.5f, zIn1 + 0.15f),
+                new Vector3(x0 - bx1, Height, 0.3f), M.wall, _occlusion);
+
+            Slab(parent, bx0, bx1, zIn1, cz1b, "EscNorth");
+            WallZ(parent, bx0 - 0.15f, zIn0 - 0.15f, cz1b + 0.15f, "EscWest");
+            WallZ(parent, bx1 + 0.15f, zIn1, cz0b, "EscEast");
+
+            Slab(parent, bx1, cx1 - 4f, cz0b, cz1b, "EscCross");
+            Box(parent, "EscCrossS", new Vector3((bx1 + cx1 - 4f) * 0.5f, Height * 0.5f, cz0b - 0.15f),
+                new Vector3(cx1 - 4f - bx1, Height, 0.3f), M.wall, _occlusion);
+            Box(parent, "EscCrossN", new Vector3((bx1 + cx1 - 4f) * 0.5f, Height * 0.5f, cz1b + 0.15f),
+                new Vector3(cx1 - 4f - bx1, Height, 0.3f), M.wall, _occlusion);
+
+            LightAt(parent, new Vector3((bx0 + x0) * 0.5f, Height - 0.4f, z0 + 10f), 7f, 0.45f);
+            LightAt(parent, new Vector3((bx0 + bx1) * 0.5f, Height - 0.4f, z0 + 24f), 7f, 0.45f);
+            LightAt(parent, new Vector3((bx1 + cx1 - 4f) * 0.5f, Height - 0.4f, z0 + 38f), 7f, 0.45f);
+        }
+
         static ScareTrigger BuildScare(Transform parent, string eid, Vector3 pos)
         {
             var go = new GameObject("Scare_" + eid);
@@ -464,24 +533,25 @@ namespace FfhfGame.EditorTools
             var g = new GameObject("DarkRoom_E5").transform;
             g.SetParent(parent, false);
 
-            float rx0 = x0 - 8f, rx1 = x0;
-            float rz0 = z0 + 9f, rz1 = z0 + 14f;
+            float rx0 = x0 + Width;          // 4
+            float rx1 = x0 + Width + 4f;     // 8
+            float rz0 = z0 + 2f, rz1 = z0 + 6f;
 
             Slab(g, rx0, rx1, rz0, rz1, "FloorDark");
-            WallZ(g, rx0 - 0.15f, rz0, rz1, "DarkWest");
+            WallZ(g, rx1 + 0.15f, rz0, rz1, "DarkEast");
             WallX(g, rz0 - 0.15f, rx0, rx1, "DarkSouth");
             WallX(g, rz1 + 0.15f, rx0, rx1, "DarkNorth");
 
             var noteGo = new GameObject("Note_E5");
             noteGo.transform.SetParent(g, false);
-            noteGo.transform.position = new Vector3(rx0 + 1.2f, 1.2f, rz0 + 1.2f);
+            noteGo.transform.position = new Vector3(rx1 - 1.2f, 1.2f, rz0 + 1.2f);
             var note = noteGo.AddComponent<NoteReadable>();
             note.noteText = "Catatan lapangan: ruang ini tidak dipakai untuk wawancara. " +
                             "Anda memeriksa ruang gelap sebelum bergerak maju. " +
                             "Tidak ada data pribadi di sini; hanya pengingat prosedur.";
 
-            PortalAt(g, "Portal_E5_Dark", new Vector3(x0 + 0.3f, 1.5f, z0 + 11.5f), RouteKind.dark, 3f);
-            LightAt(g, new Vector3(rx0 + 1.4f, 0.7f, rz0 + 1.4f), 4f, 0.3f);
+            PortalAtX(g, "Portal_E5_Dark", new Vector3(rx0 + 0.4f, 1.5f, z0 + 4f), RouteKind.dark);
+            LightAt(g, new Vector3(rx1 - 1.2f, 0.7f, rz0 + 1.2f), 4f, 0.3f);
         }
 
         // ------------------------------------------------------------------
@@ -669,7 +739,7 @@ namespace FfhfGame.EditorTools
             go.transform.position = pos;
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
-            box.size = new Vector3(6f, 4f, 1.5f);
+            box.size = new Vector3(10f, 4f, 20f);
             return go.AddComponent<LevelFinishTrigger>();
         }
     }

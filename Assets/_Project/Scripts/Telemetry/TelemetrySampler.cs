@@ -144,6 +144,15 @@ namespace FfhfTelemetry
                 rot = Mathf.Sqrt(dyaw * dyaw + dpitch * dpitch) / dt;
             }
 
+            // Selama menu jeda terbuka pemain tidak berperilaku: gerak dan pandang
+            // ditulis 0 supaya jeda tidak terbaca sebagai freeze. Durasi jeda tetap
+            // terekam lewat event PAUSE/RESUME (lihat docs/02_kamus_fitur.md §jeda).
+            if (TelemetryState.Paused)
+            {
+                move = 0f;
+                rot = 0f;
+            }
+
             log.Sample(
                 TelemetryState.CurrentEncounter,
                 pos.x, pos.y, pos.z, yaw, pitch,

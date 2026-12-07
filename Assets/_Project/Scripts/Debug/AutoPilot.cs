@@ -51,6 +51,9 @@ namespace FfhfGame.DebugTools
         float _lastLogAt;
         int _teleportVersion;
         Vector3 _lastPlayerPosition = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        float _qaPauseAt = -1f;
+        float _qaPauseUntil = -1f;
+        bool _qaPausedThisZone;
 
         Vector3 PlayerPosition => motor != null ? motor.transform.position : transform.position;
 
@@ -88,6 +91,7 @@ namespace FfhfGame.DebugTools
 
             HandleTeleport();
             TrackZone();
+            HandleQaPause();
 
             switch (_mode)
             {
@@ -157,6 +161,8 @@ namespace FfhfGame.DebugTools
             _onsetSeen = false;
             _attackCount = 0;
             _itemUsed = false;
+            _qaPausedThisZone = false;
+            _qaPauseAt = -1f;
 
             if (_zone != null) BeginZoneApproach(_zone);
             else { _mode = Mode.Travel; SyncPathIndex(); }
@@ -196,6 +202,8 @@ namespace FfhfGame.DebugTools
             _onsetSeen = true;
             _goals.Clear();
             _goalIndex = 0;
+            if (SessionConfig.AutopilotPauseSeconds > 0f)
+                _qaPauseAt = Time.unscaledTime + 1f;
 
             switch (_profile)
             {
@@ -271,6 +279,28 @@ namespace FfhfGame.DebugTools
             // waypoint memberi ancaman waktu untuk mengejar (dan itu bukan bug desain,
             // melainkan artefak AutoPilot).
             Steer(goal.Value, run, _mode == Mode.Travel);
+        }
+
+        /// <summary>QA: buka menu jeda sekali per encounter setelah ONSET.</summary>
+        void HandleQaPause()
+        {
+            if (SessionConfig.AutopilotPauseSeconds <= 0f) return;
+            var pauseMenu = FindObjectOfType<PauseMenu>();
+            if (pauseMenu == null) return;
+
+            if (_qaPauseAt > 0f && !_qaPausedThisZone && Time.unscaledTime >= _qaPauseAt)
+            {
+                pauseMenu.Pause();
+                _qaPausedThisZone = true;
+                _qaPauseAt = -1f;
+                _qaPauseUntil = Time.unscaledTime + SessionConfig.AutopilotPauseSeconds;
+                return;
+            }
+            if (_qaPauseUntil > 0f && Time.unscaledTime >= _qaPauseUntil)
+            {
+                pauseMenu.Resume();
+                _qaPauseUntil = -1f;
+            }
         }
 
         bool IsOnsetNow()

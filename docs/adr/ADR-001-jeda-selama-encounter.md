@@ -1,5 +1,10 @@
 # ADR-001 — Jeda dinonaktifkan selama encounter aktif
 
+> **Status: DIGANTIKAN oleh ADR-002** (2026-12-07). Pemilik proyek memutuskan peserta
+> **boleh** menjeda dan jeda harus diukur sebagai perilaku (lihat
+> `ADR-002-jeda-diukur.md`). Dokumen ini disimpan sebagai catatan riwayat keputusan.
+
+
 **Tanggal** 2026-12-07 · **Status** Diusulkan (menunggu keputusan pemilik proyek) ·
 **Pengusul** Agen C/Q · **Dampak** `Core/PauseMenu.cs`, `docs/qa-report.md`, SOP sesi
 

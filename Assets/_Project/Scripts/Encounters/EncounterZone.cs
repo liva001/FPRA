@@ -153,6 +153,11 @@ namespace FfhfGame.Encounters
         void Update()
         {
             if (!Running) return;
+            // Saat jeda, simulasi berhenti: jangan jadwalkan SCARE dan jangan
+            // menghitung timeout memakai waktu nyata. Jam telemetri tetap berjalan;
+            // durasi jeda tercatat lewat PAUSE/RESUME dan fitur pz_*.
+            if (TelemetryState.Paused) return;
+
             var log = TelemetryLogger.Instance;
             double now = log != null ? log.NowMs : 0.0;
 

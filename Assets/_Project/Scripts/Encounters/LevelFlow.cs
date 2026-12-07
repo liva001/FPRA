@@ -21,6 +21,10 @@ namespace FfhfGame.Encounters
         public LevelFinishTrigger finishA;
         public LevelFinishTrigger finishB;
 
+        [Header("Batas akhir level (z dunia) — dipakai bila gerbang trigger terlewat")]
+        public float finishZNorth = 0f;
+        public float finishZSouth = -11f;
+
         [Header("Rute utama (world, urut dari spawn A ke ujung)")]
         public Vector3[] pathA = new Vector3[0];
 
@@ -133,11 +137,30 @@ namespace FfhfGame.Encounters
             // jatuh jauh di bawah lantai (mis. keluar dari ujung koridor), kembalikan
             // ke checkpoint tanpa menghancurkan objek apa pun.
             if (_player == null) return;
-            if (_player.position.y > -1f) return;
+            if (_player.position.y <= -1f)
+            {
+                Debug.LogWarning("[LevelFlow] pemain jatuh ke ruang kosong; dikembalikan ke checkpoint");
+                if (GameManager.Instance != null && GameManager.Instance.RespawnPlayer()) return;
+                PlacePlayer(new Vector3(2f, 0.05f, -14f), 0f);
+                return;
+            }
 
-            Debug.LogWarning("[LevelFlow] pemain jatuh ke ruang kosong; dikembalikan ke checkpoint");
-            if (GameManager.Instance != null && GameManager.Instance.RespawnPlayer()) return;
-            PlacePlayer(new Vector3(2f, 0.05f, -14f), 0f);
+            // Penyelesaian level yang tidak bergantung pada satu collider trigger:
+            // setelah tidak ada encounter aktif dan pemain melewati batas z akhir,
+            // level dianggap selesai. Ini mencegah sesi berakhir "quit" hanya karena
+            // pemain berhenti beberapa sentimeter sebelum kotak trigger.
+            if (_levelCompleted) return;
+            if (FfhfTelemetry.TelemetryState.CurrentEncounter != null) return;
+
+            bool north = SessionConfig.OrderCondition != "B" && _player.position.z >= finishZNorth;
+            bool south = SessionConfig.OrderCondition == "B" && _player.position.z <= finishZSouth;
+            if (north || south)
+            {
+                _levelCompleted = true;
+                NotifyLevelComplete();
+            }
         }
+
+        bool _levelCompleted;
     }
 }

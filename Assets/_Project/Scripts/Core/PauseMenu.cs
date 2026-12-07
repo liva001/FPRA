@@ -8,20 +8,26 @@ namespace FfhfGame.Core
 {
     /// <summary>
     /// Menu jeda. Aturan yang dijaga:
-    ///  - Time.timeScale = 0 dan PAUSE/RESUME dicatat;
-    ///  - pemain tidak bisa kembali tanpa menutup menu;
-    ///  - JEDA TIDAK TERSEDIA selama encounter aktif. Alasannya teknis dan
-    ///    ilmiah: sampler berhenti menulis saat jeda, sehingga jeda di tengah
-    ///    encounter pasti meninggalkan celah &gt; 2 s pada log — dan parameter
-    ///    pipeline max_gap_s = 2 s akan menandai sesi itu tidak valid.
-    ///    Di luar encounter (tidak ada sampling) jeda aman dan tidak berlubang.
+    ///  - jeda BOLEH di mana saja, termasuk di dalam encounter (peserta berhak
+    ///    berhenti; memaksa lanjut justru masalah etika);
+    ///  - Time.timeScale = 0 (simulasi berhenti) tetapi jam telemetri tetap berjalan
+    ///    (Time.realtimeSinceStartup) sehingga durasi jeda terukur;
+    ///  - PAUSE/RESUME dicatat dengan `eid` encounter yang sedang aktif;
+    ///  - sampler tetap menulis 10 Hz (tidak ada celah log) dan menulis move/rot = 0;
+    ///  - pipeline mengecualikan interval jeda dari freeze/flight dan mencatat
+    ///    `pz_count`, `pz_total_s`, `pz_frac` (lihat ADR-002).
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
         static PauseMenu _instance;
 
+        /// <summary>Jumlah jeda dan total durasinya, untuk `notes` meta.</summary>
+        public static int TotalPauses { get; private set; }
+        public static double TotalPausedSeconds { get; private set; }
+
         GameObject _panel;
         bool _paused;
+        double _pausedAtMs;
         Text _sensitivityLabel;
         Text _invertLabel;
 
@@ -56,12 +62,6 @@ namespace FfhfGame.Core
 
         void TryPause()
         {
-            if (TelemetryState.CurrentEncounter != null)
-            {
-                HudUI.ShowToast("Jeda tidak tersedia selama encounter.\n" +
-                                "Data perilaku harus utuh dari awal sampai akhir encounter.", 3f);
-                return;
-            }
             Pause();
         }
 
@@ -69,10 +69,13 @@ namespace FfhfGame.Core
         {
             if (_paused) return;
             _paused = true;
+            TelemetryState.Paused = true;
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            Telemetry.Event("PAUSE");
+            TotalPauses++;
+            _pausedAtMs = TelemetryLogger.Instance != null ? TelemetryLogger.Instance.NowMs : 0.0;
+            Telemetry.Event("PAUSE", TelemetryState.CurrentEncounter);
             BuildPanel();
         }
 
@@ -80,10 +83,13 @@ namespace FfhfGame.Core
         {
             if (!_paused) return;
             _paused = false;
+            TelemetryState.Paused = false;
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
-            Telemetry.Event("RESUME");
+            if (TelemetryLogger.Instance != null)
+                TotalPausedSeconds += (TelemetryLogger.Instance.NowMs - _pausedAtMs) / 1000.0;
+            Telemetry.Event("RESUME", TelemetryState.CurrentEncounter);
             if (_panel != null) _panel.SetActive(false);
         }
 

@@ -77,12 +77,14 @@ docs/                  telemetry-contract.md, qa-report.md, level-audit.md, CHAN
 
 ## 5. Keputusan yang perlu diketahui penguji
 
-1. **Jeda (Esc) tidak tersedia di dalam encounter** (ADR-001). Sampler berhenti
-   saat game berhenti; jeda 10 s di dalam encounter pasti meninggalkan celah > 2 s
-   dan membatalkan sesi menurut pipeline. Operator memakai "Akhiri sesi" bila perlu.
-2. **`fl_route_escape` selalu 0** karena portal `escape` dilewati saat pemain masuk
-   dan `RoutePortal` hanya melaporkan sekali per encounter. Flight tetap terukur
-   lewat `fl_rad_vel`, `fl_away_frac`, dan `fl_speed`. Lihat `docs/qa-report.md` §7.
+1. **Jeda (Esc) diizinkan di mana saja, termasuk di dalam encounter** (ADR-002).
+   Simulasi berhenti tetapi jam telemetri tetap berjalan; lama jeda tercatat sebagai
+   `PAUSE`/`RESUME` + fitur `pz_count`, `pz_total_s`, `pz_frac`, dan dihitung sebagai
+   **flight** (penghindaran) — bukan freeze. Jendela analisis 10 s dihitung dalam
+   waktu aktif, jadi jeda tidak menghabiskan jendela.
+2. **Koridor kabur**: setiap encounter punya cabang yang hanya dimasuki pemain yang
+   melarikan diri, dengan portal `escape` di mulutnya. `fl_route_escape` kini
+   terukur (sebelumnya selalu 0).
 3. **Aturan onset bergantung pada arah pandang pemain** (kontrak §4.5: onset =
    min(terlihat, radius)). Jarak onset sesuai rancangan, tetapi `rule` bisa
    `radius` pada encounter yang dirancang `visible` bila pemain tidak menoleh.

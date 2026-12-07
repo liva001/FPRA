@@ -46,6 +46,8 @@ namespace FfhfGame.Core
         public static float AutoSessionSeconds = 0f;
         /// <summary>Percepatan waktu untuk uji cepat (hanya QA; sesi hasilnya bukan data utama).</summary>
         public static float TimeScale = 1f;
+        /// <summary>QA: berapa detik AutoPilot menjeda setelah ONSET (0 = tidak menjeda).</summary>
+        public static float AutopilotPauseSeconds = 0f;
 
         static bool _parsed;
 
@@ -111,6 +113,11 @@ namespace FfhfGame.Core
                     case "-timescale":
                         if (float.TryParse(Next(), NumberStyles.Float, CultureInfo.InvariantCulture, out float ts))
                             TimeScale = Mathf.Clamp(ts, 0.5f, 8f);
+                        i++;
+                        break;
+                    case "-autopilot-pauses":
+                        if (float.TryParse(Next(), NumberStyles.Float, CultureInfo.InvariantCulture, out float pz))
+                            AutopilotPauseSeconds = Mathf.Clamp(pz, 0f, 60f);
                         i++;
                         break;
                 }

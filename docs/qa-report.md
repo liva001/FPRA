@@ -130,3 +130,27 @@ Counterbalance A/B terbukti tidak mengubah isi encounter.
 
 **Status: layak untuk pilot terbatas**, dengan catatan §6.1–6.2 (lima sesi valid
 dan determinisme waktu) harus dikerjakan lebih dulu, dan ADR-001 perlu diputuskan.
+
+## 10. Perubahan pasca-keputusan pemilik proyek (ADR-002 + koridor kabur)
+
+Pemilik proyek memutuskan: **jeda diizinkan** (dan diukur) serta **koridor kabur
+dibuat** (opsi a). Perubahan yang sudah masuk build:
+
+| Perubahan | Bukti uji |
+| --- | --- |
+| Jeda diizinkan di mana saja; `PAUSE`/`RESUME` membawa `eid` | P095: `PAUSE`/`RESUME` E1,E2,E3,E4,E6 masing-masing 4,0 s |
+| Jam telemetri tetap berjalan; sampler menulis 10 Hz dengan `move=rot=0` | P095: 2.500 sampel, 0 celah, median FPS 60 |
+| Fitur baru `pz_count`, `pz_total_s`, `pz_frac` (kolom 24–26) | P095/E1: `pz_count=1`, `pz_total_s=4,0`, `pz_frac=0,17` |
+| Jeda tidak dihitung sebagai freeze | `fz_longest=0` pada encounter yang dijeda |
+| Koridor kabur + portal di mulutnya | `fl_route_escape=1` pada keenam encounter P095 (sebelumnya selalu 0) |
+| Latch visibilitas 150 ms (onset event ↔ sampel) | P096/E2: selisih onset pipeline vs event **17 ms** (sebelumnya 11,6 s) |
+| Penyelesaian level berbasis posisi (bukan hanya trigger) | P099: `SESSION_END reason=complete`, meta `closed` |
+| Debrief auto-end memakai waktu nyata (bukan `Invoke` dengan `timeScale=0`) | P099: sesi tertutup 4 s setelah encounter terakhir |
+
+Sesi P095-S01 (6/6 encounter, dengan jeda dan koridor kabur): `verify_logs`
+0 pelanggaran; pipeline `valid: true`, 0 celah, 0 duplikasi event, FPS median 60.
+Rincian: [`acceptance-results.md`](acceptance-results.md).
+
+**Catatan:** uji P096–P099 adalah uji bertarget (`-start-encounter`) sehingga
+tidak valid sebagai sesi penuh; yang diuji adalah mekanismenya (onset, jeda,
+koridor, penyelesaian level), bukan kelengkapan sesi.

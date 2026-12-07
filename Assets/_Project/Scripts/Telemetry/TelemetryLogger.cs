@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -240,6 +240,12 @@ namespace FfhfTelemetry
         public static int CurrentThreatVisible = 0;
         public static string CurrentThreatState = null;
         public static bool Hiding = false;
+        /// <summary>
+        /// True selama menu jeda terbuka. Dipakai sampler untuk menulis move/rot = 0
+        /// (pemain tidak sedang berperilaku) dan EncounterZone untuk tidak menghitung
+        /// timeout encounter selama jeda.
+        /// </summary>
+        public static bool Paused = false;
         public static bool TutorialDone = false;
         public static readonly System.Collections.Generic.List<string> CompletedEncounters = new System.Collections.Generic.List<string>();
 
@@ -251,6 +257,7 @@ namespace FfhfTelemetry
             CurrentThreatVisible = 0;
             CurrentThreatState = null;
             Hiding = false;
+            Paused = false;
             CompletedEncounters.Clear();
         }
     }
