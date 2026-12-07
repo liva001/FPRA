@@ -92,7 +92,7 @@ docs/                  telemetry-contract.md, qa-report.md, level-audit.md, CHAN
    Rigidbody tidak mengintegrasikan kecepatan seperti seharusnya saat `timeScale = 4`.
    Uji penerimaan memakai waktu nyata (satu sesi ± 11–14 menit).
 5. `build_hash` di `meta.json` bernilai `dev` kecuali diisi `-build-hash`; build
-   pilot harus dijalankan dengan hash commit (tag `v1.1.0-rc`, commit `8532794`).
+   pilot harus dijalankan dengan hash commit (tag `v1.1.0-rc`, commit `4dc86a0`).
 
 ## 6. Status gate
 
