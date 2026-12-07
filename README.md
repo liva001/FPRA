@@ -102,7 +102,7 @@ docs/                  telemetry-contract.md, qa-report.md, level-audit.md, CHAN
 | G1 vertical slice E1 | lulus — E1 lengkap dengan ONSET radius, hide, catch, respawn |
 | G2 enam encounter | lulus — E1–E6 berurutan dan terbalik (dua sesi `valid: true`) |
 | G3 pilot-ready | **sebagian** — AutoPilot & validator siap; 5 sesi berturut-turut dan uji keseimbangan 120 sesi belum semua dijalankan |
-| G4 build beku | belum — tersedia `v1.0.0-rc` (tag `v1.0.0-rc`, commit `8d9a938`) |
+| G4 build beku | belum — tersedia `v1.1.0-rc` (tag `v1.1.0-rc`, commit `4dc86a0`) |
 
 Rincian angka ada di [`docs/qa-report.md`](docs/qa-report.md) dan
 [`docs/acceptance-results.md`](docs/acceptance-results.md).
