@@ -44,6 +44,11 @@ namespace FfhfGame.Threat
             if (waypoints != null && waypoints.Length > 0)
             {
                 transform.position = waypoints[0];
+                // Langsung menuju titik berikutnya: kalau tetap di indeks 0, Update
+                // akan menganggap sudah sampai, memicu jeda 1,2 s, dan mengubah status
+                // ke "idle" tepat setelah "patrol" — dua THREAT_STATE dalam < 50 ms
+                // yang dibaca pipeline sebagai duplikasi event.
+                if (waypoints.Length > 1) CurrentIndex = 1;
             }
             SetWatcherState(patrolState);
         }

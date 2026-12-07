@@ -39,6 +39,7 @@ namespace FfhfGame.Core
         int _step;
         bool _finished;
         bool _autopilot;
+        float _lastStepAt = -10f;
 
         void Start()
         {
@@ -105,10 +106,17 @@ namespace FfhfGame.Core
             TrackMovement();
             TrackLook();
 
-            if (_step < 1 && _traveled >= moveDistance) StepDone(1);
-            if (_step >= 1 && _step < 2 && _yawAccum >= lookDegrees) StepDone(2);
-            if (_step >= 2 && _step < 3 && _carrying != null && _carrying.Charges > 0) StepDone(3);
-            if (_step >= 3 && _step < 4 && TelemetryState.Hiding) StepDone(4);
+            // Satu langkah per waktu, dengan jeda minimum 0,3 s antar-langkah.
+            // Tanpa jeda ini, langkah 1 dan 2 bisa selesai pada frame yang sama dan
+            // dua TUTORIAL_STEP tercatat < 50 ms sehingga dibaca pipeline sebagai
+            // duplikasi event (dan sesi ditandai tidak valid).
+            if (Time.unscaledTime - _lastStepAt > 0.3f)
+            {
+                if (_step < 1 && _traveled >= moveDistance) StepDone(1);
+                else if (_step >= 1 && _step < 2 && _yawAccum >= lookDegrees) StepDone(2);
+                else if (_step >= 2 && _step < 3 && _carrying != null && _carrying.Charges > 0) StepDone(3);
+                else if (_step >= 3 && _step < 4 && TelemetryState.Hiding) StepDone(4);
+            }
 
             if (_autopilot) DriveAutopilot();
 
@@ -139,6 +147,7 @@ namespace FfhfGame.Core
         void StepDone(int step)
         {
             _step = step;
+            _lastStepAt = Time.unscaledTime;
             if (tracker != null) tracker.StepDone(step);
             UpdateUi();
         }

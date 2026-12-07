@@ -70,7 +70,9 @@ function Test-Session {
     $pipelineOk = $false
     $pipelineOut = ''
     if ($meta) {
-        & pwsh (Join-Path $tools 'import_session.ps1') -SessionId $Pid -Source $logs | Out-Null
+        # host PowerShell yang sedang berjalan (Windows PowerShell 5.1 atau pwsh 7)
+        $hostExe = (Get-Process -Id $PID).Path
+        & $hostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $tools 'import_session.ps1') -SessionId $Pid -Source $logs | Out-Null
         Push-Location $impl
         try {
             $pipelineOut = & python $pipeline check --session $Pid 2>&1 | Out-String
