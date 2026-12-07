@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &206964946661982516
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8161265031390278724}
+  - component: {fileID: 3548361081300819944}
+  - component: {fileID: 2124884618760874802}
+  - component: {fileID: 4210646895202455408}
+  m_Layer: 0
+  m_Name: Encounter_E4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8161265031390278724
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206964946661982516}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3548361081300819944
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206964946661982516}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 44, y: 4.2, z: 60}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2124884618760874802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206964946661982516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab4ef46f84175d4ab5922c77d21ea10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  encounterId: E4
+  isTutorial: 0
+  threats:
+  - {fileID: 0}
+  autoStartOnTrigger: 0
+  endOnExit: 0
+--- !u!114 &4210646895202455408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206964946661982516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4216d6933742e2149a35e2f522825400, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  encounterId: E4
+  sequence: 4
+  director: {fileID: 2124884618760874802}
+  threat: {fileID: 0}
+  patrol: {fileID: 0}
+  chase: {fileID: 0}
+  extraChaseAgents: []
+  scare: {fileID: 0}
+  hideSpot: {fileID: 0}
+  routeIn:
+  - {x: 103, y: 0, z: 740}
+  - {x: 104, y: 0, z: 752}
+  - {x: 107, y: 0, z: 754}
+  routeOut:
+  - {x: 103, y: 0, z: 752}
+  - {x: 107, y: 0, z: 754}
+  - {x: 122, y: 0, z: 754}
+  - {x: 125, y: 0, z: 761}
+  - {x: 125, y: 0, z: 774}
+  routeEscape:
+  - {x: 103, y: 0, z: 734}
+  - {x: 103, y: 0, z: 724}
+  - {x: 103, y: 0, z: 714}
+  routeInB:
+  - {x: 125, y: 0, z: 768}
+  - {x: 125, y: 0, z: 761}
+  - {x: 121, y: 0, z: 754}
+  routeOutB:
+  - {x: 125, y: 0, z: 756}
+  - {x: 121, y: 0, z: 754}
+  - {x: 103, y: 0, z: 752}
+  - {x: 103, y: 0, z: 734}
+  routeEscapeB:
+  - {x: 125, y: 0, z: 774}
+  - {x: 125, y: 0, z: 784}
+  - {x: 125, y: 0, z: 794}
+  hideApproach: {x: 102.2, y: 0, z: 748.7}
+  hideSpots:
+  - {fileID: 0}
+  - {fileID: 0}
+  checkpointPoint: {x: 103, y: 0.05, z: 730}
+  checkpointYaw: 0
+  armChaseAtStart: 1
+  scareOffsetSeconds: 8
+  timeoutSeconds: 150

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6b85be940eb784408a5fe5ec9cd1e78, type: 3}
+  m_Name: TelemetrySettings
+  m_EditorClassIdentifier: 
+  thresholdsVersion: 1.0.0
+  sampleInterval: 0.1
+  windowW: 10
+  anticipationA: 10
+  onsetRadius: 15
+  threatFovDegrees: 70
+  minTimeToCatch: 4
+  freezeMinDuration: 1.5
+  freezeMoveDeadzone: 0.2
+  freezeRotDeadzone: 30
+  microFreezeMin: 0.3
+  maxGapSeconds: 2
+  awayEps: 0.05
+  targetFrameRate: 60
+  vSyncCount: 1
+  mouseSensitivityDefault: 1
+  mouseSensitivityMin: 0.3
+  mouseSensitivityMax: 3
+  pitchLimit: 89
+  walkSpeed: 2.8
+  runSpeed: 4.2
+  interactRange: 2.5
+  patrolSpeed: 1.1
+  chaseSpeed: 3.4
+  catchDistance: 1.2
+  catchDwell: 0.6
+  totalItemChargesPerSession: 2
