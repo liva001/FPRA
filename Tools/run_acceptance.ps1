@@ -57,6 +57,11 @@ function Run-Session {
     param($pid_, $profile, $order, $note)
 
     Write-Host "=== $pid_ | $profile | order $order | $note ==="
+
+    # Pastikan tidak ada instance lama yang masih memegang persistentDataPath:
+    # instance ganda membuat sesi baru keluar tanpa menulis log sama sekali.
+    Get-Process FPRA -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 3
     Get-ChildItem $logdir -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     Remove-Item "$env:USERPROFILE\AppData\LocalLow\FFHF Research\FPRA\session_done.txt" -Force -ErrorAction SilentlyContinue
 
@@ -65,16 +70,23 @@ function Run-Session {
               '-session-seconds', "$Seconds", '-quit-after-session')
     if ($SkipTutorial) { $args += '-skip-tutorial' }
 
-    $proc = Start-Process -FilePath $Exe -ArgumentList $args -PassThru
-    if (-not $proc.WaitForExit(($Seconds + 300) * 1000)) {
-        Write-Warning "  $pid_ melewati batas waktu; dihentikan"
-        $proc.Kill()
-        Start-Sleep 3
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        $proc = Start-Process -FilePath $Exe -ArgumentList $args -PassThru
+        if (-not $proc.WaitForExit(($Seconds + 300) * 1000)) {
+            Write-Warning "  $pid_ melewati batas waktu; dihentikan"
+            $proc.Kill()
+            Start-Sleep 3
+        }
+        $ev = Get-ChildItem $logdir -Filter "$pid_`_events_*.jsonl" -ErrorAction SilentlyContinue |
+              Sort-Object LastWriteTime | Select-Object -Last 1
+        if ($ev) { break }
+        if ($attempt -lt 2) {
+            Write-Warning "  $pid_ tidak menulis log; ulangi sekali"
+            Get-Process FPRA -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep 5
+        }
     }
-
-    $ev = Get-ChildItem $logdir -Filter "$pid_`_events_*.jsonl" -ErrorAction SilentlyContinue |
-          Sort-Object LastWriteTime | Select-Object -Last 1
-    if (-not $ev) { Write-Warning "  tidak ada log untuk $pid_"; return $null }
+    if (-not $ev) { Write-Warning "  tidak ada log untuk $pid_ setelah dua percobaan"; return $null }
     $stamp = ($ev.Name -split '_events_')[1] -replace '\.jsonl$', ''
 
     # Arsipkan + impor sementara ke data/raw untuk `check` (lalu dibersihkan).
