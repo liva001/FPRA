@@ -29,6 +29,12 @@ Hasil ditulis ke `docs/acceptance-results-latest.md`.
 **Kriteria berhenti:** kalau ada satu sesi gagal `check`, jangan lanjut ke pilot.
 Periksa `docs/qa-report.md` §10 dan log `.tmp/player-<sid>.log`.
 
+**Penting soal lingkungan:** jalankan dari jendela PowerShell interaktif di PC lab,
+bukan dari sesi otomatis/agent. Proses game 15 menit yang berjalan di latar belakang
+tanpa jendela dapat ditangguhkan Windows (CPU ~0, log berhenti) sehingga sesi
+tampak "tidak menulis log". Skrip kini menghentikan instance lama dan mengulang
+sekali, tetapi lingkungan interaktif tetap paling andal.
+
 ## 2. Pilot manusia (n = 10, ± 2 hari)
 
 Tujuan: kalibrasi ambang, uji keseimbangan 4 kategori, uji FPS PC lab, dan uji SOP.
