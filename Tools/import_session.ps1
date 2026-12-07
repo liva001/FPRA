@@ -1,10 +1,10 @@
-# Impor sesi dari persistentDataPath ke data/raw lalu jalankan check pipeline.
+﻿# Impor sesi dari persistentDataPath ke data/raw lalu jalankan check pipeline.
 #
 # Contoh:
 #   pwsh Tools/import_session.ps1 -SessionId P001-S01
 #   pwsh Tools/import_session.ps1 -SessionId P001-S01 -RunCheck
 #
-# Agen I §7.7 butir 5. Menyalin TIGA berkas dengan stempel yang sama, tidak
+# Agen I butir 7.7 butir 5. Menyalin TIGA berkas dengan stempel yang sama, tidak
 # menimpa sesi lain (kalau nama sudah ada, berkas diberi akhiran -dup agar
 # tidak ada data yang hilang diam-diam).
 
@@ -18,7 +18,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $tools = $PSScriptRoot
 $unityRoot = Split-Path $tools -Parent
-$impl = Join-Path $unityRoot '..\implementation' | Resolve-Path -ErrorAction SilentlyContinue
+$impl = Join-Path $unityRoot '..\..\implementation' | Resolve-Path -ErrorAction SilentlyContinue
 if (-not $impl) { throw "Folder implementation tidak ditemukan di $unityRoot\..\implementation" }
 $impl = $impl.Path
 if (-not $Dest) { $Dest = Join-Path $impl 'data\raw' }

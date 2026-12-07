@@ -46,14 +46,21 @@ Argumen lain: `-autopilot-encounters E4`, `-skip-tutorial`, `-build-hash <7 char
 ## 3. Cara memvalidasi
 
 ```powershell
-python Tools/verify_logs.py "$env:USERPROFILE\AppData\LocalLow\FFHF Research\FPRA\Logs"
-python Tools/validate_session.py --session P090-S01 --import-to-raw
-pwsh Tools/run_acceptance.ps1 -Profiles flee,hide -Determinism
+# satu sesi
+python Tools\verify_logs.py "$env:USERPROFILE\AppData\LocalLow\FFHF Research\FPRA\Logs" --session P090-S01
+powershell -File Tools\import_session.ps1 -SessionId P090-S01 -RunCheck
+
+# uji penerimaan: 5 sesi penuh + determinisme (otomatis, +-2 jam)
+powershell -File Tools\run_acceptance.ps1
+
+# setelah pilot: kunci ambang + hash + tag v1.0.0-locked
+powershell -File Tools\lock_thresholds.ps1 -Yes -Note "setelah pilot n=10"
 ```
 
 `verify_logs.py` memeriksa skema (25 event, 15 field sampel, `seq`, `t_ms`, jarak
 sampel, kelengkapan E1–E6, satu ONSET per encounter). Pipeline analisis memeriksa
 integritas sesi (`python ../implementation/pipeline/run_all.py check --session <sid>`).
+Urutan pilot sampai data utama ada di [`docs/pilot-runbook.md`](docs/pilot-runbook.md).
 
 ## 4. Peta berkas
 

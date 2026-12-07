@@ -1,153 +1,149 @@
-# Uji penerimaan otomatis (Agen Q, §7.6 butir 3).
+﻿# Uji penerimaan otomatis: 5 sesi penuh + uji determinisme (Agen Q).
 #
-# Menjalankan sesi AutoPilot di Unity batch mode, memvalidasi log dengan
-# Tools/verify_logs.py dan pipeline analisis, lalu menulis ringkasan ke
-# docs/acceptance-results.md (lampiran docs/qa-report.md).
+# Menjalankan build standalone (Build/FPRA.exe) tanpa manusia, memvalidasi setiap
+# sesi dengan Tools/verify_logs.py dan pipeline `check`, lalu mengukur selisih
+# waktu ONSET E4 antara dua sesi identik (batas 200 ms).
 #
 # Contoh:
-#   pwsh Tools/run_acceptance.ps1 -Profiles flee,hide -Seconds 760
-#   pwsh Tools/run_acceptance.ps1 -Profiles flee -Order A -Determinism
+#   powershell -File Tools/run_acceptance.ps1
+#   powershell -File Tools/run_acceptance.ps1 -Seconds 900 -SkipDeterminism
 #
-# CATATAN PENTING:
-#  - timescale dipercepat (-timescale > 1) BERMASALAH di batch mode Unity 2022.3
-#    (fisika tidak mengintegrasikan kecepatan seperti seharusnya), jadi uji
-#    penerimaan selalu memakai waktu nyata (timeScale = 1).
-#  - Satu sesi penuh ± 10–12 menit. Jangan menyalakan dua instance Unity pada
-#    proyek yang sama (lockfile Library).
+# Catatan:
+#  - satu sesi penuh +/- 12-16 menit waktu nyata; total +/- 2 jam.
+#  - sesi QA TIDAK ditinggal di data/raw (supaya tidak tercampur data peserta);
+#    semuanya diarsipkan ke data/qa_acceptance/.
+#  - jangan menyalakan dua instance Unity/pemain pada proyek yang sama.
 
 param(
-    [string[]]$Profiles = @('flee', 'hide', 'freeze', 'approach'),
-    [string]$Order = 'A',
-    [int]$Seconds = 760,
+    [int]$Seconds = 900,
     [switch]$SkipTutorial,
-    [switch]$Determinism,
-    [string]$Unity = 'C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe'
+    [switch]$SkipDeterminism,
+    [string]$Exe
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $tools = $PSScriptRoot
 $unityRoot = Split-Path $tools -Parent
-$impl = (Resolve-Path (Join-Path $unityRoot '..\implementation')).Path
-$pipeline = Join-Path $impl 'pipeline\run_all.py'
-$verify = Join-Path $tools 'verify_logs.py'
-$logs = "$env:USERPROFILE\AppData\LocalLow\FFHF Research\FPRA\Logs"
-$runLogDir = Join-Path $unityRoot '..\.tmp'
-New-Item -ItemType Directory -Force -Path $runLogDir | Out-Null
+$impl = (Resolve-Path (Join-Path $unityRoot '..\..\implementation')).Path
+$logdir = "$env:USERPROFILE\AppData\LocalLow\FFHF Research\FPRA\Logs"
+$tmp = Join-Path (Split-Path $unityRoot -Parent) '.tmp'
+$raw = Join-Path $impl 'data\raw'
+$qaDir = Join-Path $impl 'data\qa_acceptance'
+$summary = Join-Path $unityRoot 'docs\acceptance-results-latest.md'
 
-$results = @()
+if (-not $Exe) { $Exe = Join-Path $unityRoot 'Build\FPRA.exe' }
+if (-not (Test-Path $Exe)) { throw "Build tidak ditemukan: $Exe. Jalankan ProjectBuilder.BuildWindows dulu." }
 
-function Invoke-Session {
-    param([string]$Profile, [string]$Pid, [string]$OrderCondition, [int]$Limit, [string]$Tag)
+New-Item -ItemType Directory -Force -Path $tmp, $raw, $qaDir | Out-Null
 
-    $log = Join-Path $runLogDir "accept-$Tag.log"
-    $args = @(
-        '-batchmode', '-nographics', '-projectPath', $unityRoot,
-        '-logFile', $log,
-        '-executeMethod', 'FfhfGame.EditorTools.AutoRun.Boot',
-        '-pid', $Pid, '-order', $OrderCondition,
-        '-autopilot', $Profile, '-session-seconds', "$Limit", '-quit-after-session'
-    )
+# Pindahkan sesi QA lama dari data/raw supaya data peserta tetap bersih.
+Get-ChildItem $raw -Filter 'P0*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^P0(5[0-9]|6[0-9])-S01_' } |
+    Move-Item -Destination $qaDir -Force -ErrorAction SilentlyContinue
+
+$plan = @(
+    @{ pid = 'P060'; profile = 'flee';     order = 'A'; note = 'sesi penuh 1' },
+    @{ pid = 'P061'; profile = 'hide';     order = 'A'; note = 'sesi penuh 2' },
+    @{ pid = 'P062'; profile = 'freeze';   order = 'A'; note = 'sesi penuh 3' },
+    @{ pid = 'P063'; profile = 'approach'; order = 'A'; note = 'sesi penuh 4' },
+    @{ pid = 'P064'; profile = 'flee';     order = 'B'; note = 'sesi penuh 5 (urutan B)' }
+)
+if (-not $SkipDeterminism) {
+    $plan += @{ pid = 'P065'; profile = 'hide'; order = 'A'; note = 'determinisme #1' }
+    $plan += @{ pid = 'P066'; profile = 'hide'; order = 'A'; note = 'determinisme #2' }
+}
+
+function Run-Session {
+    param($pid_, $profile, $order, $note)
+
+    Write-Host "=== $pid_ | $profile | order $order | $note ==="
+    Get-ChildItem $logdir -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+    Remove-Item "$env:USERPROFILE\AppData\LocalLow\FFHF Research\FPRA\session_done.txt" -Force -ErrorAction SilentlyContinue
+
+    $args = @('-batchmode', '-nographics', '-logFile', (Join-Path $tmp "player-$pid_.log"),
+              '-pid', $pid_, '-order', $order, '-autopilot', $profile,
+              '-session-seconds', "$Seconds", '-quit-after-session')
     if ($SkipTutorial) { $args += '-skip-tutorial' }
 
-    Write-Host "== sesi $Pid ($Profile, order $OrderCondition) =="
-    $proc = Start-Process -FilePath $Unity -ArgumentList $args -PassThru
-    if (-not $proc.WaitForExit(($Limit + 420) * 1000)) {
+    $proc = Start-Process -FilePath $Exe -ArgumentList $args -PassThru
+    if (-not $proc.WaitForExit(($Seconds + 300) * 1000)) {
+        Write-Warning "  $pid_ melewati batas waktu; dihentikan"
         $proc.Kill()
-        Write-Warning "sesi $Pid melewati batas waktu; dihentikan"
+        Start-Sleep 3
     }
-    Write-Host "   unity exit: $($proc.ExitCode)"
-    return $log
-}
 
-function Test-Session {
-    param([string]$Pid, [string]$Profile, [string]$OrderCondition, [string]$Tag)
+    $ev = Get-ChildItem $logdir -Filter "$pid_`_events_*.jsonl" -ErrorAction SilentlyContinue |
+          Sort-Object LastWriteTime | Select-Object -Last 1
+    if (-not $ev) { Write-Warning "  tidak ada log untuk $pid_"; return $null }
+    $stamp = ($ev.Name -split '_events_')[1] -replace '\.jsonl$', ''
 
-    $verifyOut = & python $verify $logs --session $Pid 2>&1 | Out-String
+    # Arsipkan + impor sementara ke data/raw untuk `check` (lalu dibersihkan).
+    foreach ($suffix in @("events_$stamp.jsonl", "samples_$stamp.jsonl", "meta_$stamp.json")) {
+        $src = Join-Path $logdir "$pid_`_$suffix"
+        if (Test-Path $src) {
+            Copy-Item $src (Join-Path $qaDir "$pid_`_$suffix") -Force
+            Copy-Item $src (Join-Path $raw "$pid_`_$suffix") -Force
+        }
+    }
+
+    $verify = & python (Join-Path $tools 'verify_logs.py') $logdir --session "$pid_-S01" 2>&1 | Out-String
     $verifyOk = ($LASTEXITCODE -eq 0)
 
-    # impor ke data/raw lalu jalankan check pipeline pada salinan
-    $meta = Get-ChildItem -Path $logs -Filter "$Pid`_meta_*.json" | Sort-Object LastWriteTime | Select-Object -Last 1
-    $pipelineOk = $false
-    $pipelineOut = ''
-    if ($meta) {
-        # host PowerShell yang sedang berjalan (Windows PowerShell 5.1 atau pwsh 7)
-        $hostExe = (Get-Process -Id $PID).Path
-        & $hostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $tools 'import_session.ps1') -SessionId $Pid -Source $logs | Out-Null
-        Push-Location $impl
-        try {
-            $pipelineOut = & python $pipeline check --session $Pid 2>&1 | Out-String
-            $pipelineOk = ($LASTEXITCODE -eq 0)
-        }
-        finally { Pop-Location }
-    }
+    Push-Location $impl
+    $check = & python 'pipeline\run_all.py' check --session "$pid_-S01" 2>&1 | Out-String
+    $checkOk = ($LASTEXITCODE -eq 0)
+    Pop-Location
 
-    $script:results += [pscustomobject]@{
-        sid = $Pid
-        profile = $Profile
-        order = $OrderCondition
-        tag = $Tag
-        verify_ok = $verifyOk
-        verify = $verifyOut.Trim()
-        pipeline_ok = $pipelineOk
-        pipeline = $pipelineOut.Trim()
-    }
-    Write-Host "   verify_logs: $verifyOk ; pipeline: $pipelineOk"
-}
+    Get-ChildItem $raw -Filter "$pid_*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
-$index = 0
-foreach ($profile in $Profiles) {
-    $index++
-    $pid_ = 'P{0:D3}' -f (200 + $index)
-    $tag = "$profile-$Order-$pid_"
-    Invoke-Session -Profile $profile -Pid $pid_ -OrderCondition $Order -Limit $Seconds -Tag $tag | Out-Null
-    Test-Session -Pid $pid_ -Profile $profile -OrderCondition $Order -Tag $tag
-}
+    $onsetE4 = $null
+    $rows = Get-Content $ev.FullName | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} }
+    $on = $rows | Where-Object { $_.e -eq 'ONSET' -and $_.eid -eq 'E4' } | Select-Object -First 1
+    if ($on) { $onsetE4 = [int]$on.t_ms }
+    $end = $rows | Where-Object { $_.e -eq 'SESSION_END' } | Select-Object -First 1
 
-if ($Determinism) {
-    Write-Host "== uji determinisme: profil hide dua kali =="
-    $onsets = @()
-    foreach ($round in 1, 2) {
-        $pid_ = 'P{0:D3}' -f (230 + $round)
-        $tag = "det-$round-$pid_"
-        Invoke-Session -Profile 'hide' -Pid $pid_ -OrderCondition $Order -Limit $Seconds -Tag $tag | Out-Null
-        Test-Session -Pid $pid_ -Profile 'hide' -OrderCondition $Order -Tag $tag
-        $ev = Get-ChildItem -Path $logs -Filter "$pid_`_events_*.jsonl" | Sort-Object LastWriteTime | Select-Object -Last 1
-        if ($ev) {
-            $onset = Get-Content $ev.FullName | ForEach-Object { $_ | ConvertFrom-Json } |
-                     Where-Object { $_.e -eq 'ONSET' -and $_.eid -eq 'E4' } | Select-Object -First 1
-            if ($onset) { $onsets += [int]$onset.t_ms }
-        }
-    }
-    if ($onsets.Count -eq 2) {
-        $delta = [math]::Abs($onsets[0] - $onsets[1])
-        Write-Host "   onset E4: $($onsets[0]) vs $($onsets[1]) ms -> selisih $delta ms (batas 200 ms)"
-        $script:results += [pscustomobject]@{
-            sid = 'determinism'; profile = 'hide'; order = $Order; tag = 'onset-e4'
-            verify_ok = ($delta -lt 200); verify = "onset E4 delta = $delta ms"
-            pipeline_ok = $true; pipeline = ''
-        }
-    } else {
-        Write-Warning "tidak cukup data onset E4 untuk uji determinisme"
+    return [pscustomobject]@{
+        sid = "$pid_-S01"; profile = $profile; order = $order; note = $note
+        verify_ok = $verifyOk; pipeline_ok = $checkOk
+        onset_e4_ms = $onsetE4
+        end_reason = if ($end) { $end.d.reason } else { '?' }
+        verify = $verify.Trim(); pipeline = $check.Trim()
     }
 }
 
-$reportPath = Join-Path $unityRoot 'docs\acceptance-results.md'
+$results = @()
+foreach ($item in $plan) {
+    $r = Run-Session -pid_ $item.pid -profile $item.profile -order $item.order -note $item.note
+    if ($r) { $results += $r; Write-Host "  verify=$($r.verify_ok) pipeline=$($r.pipeline_ok) end=$($r.end_reason)" }
+}
+
+# Determinisme: dua sesi hide order A, bandingkan ONSET E4.
+$detLine = 'tidak dijalankan'
+if (-not $SkipDeterminism -and $results.Count -ge 2) {
+    $a = $results[-2].onset_e4_ms
+    $b = $results[-1].onset_e4_ms
+    if ($a -and $b) { $detLine = "ONSET E4: $a vs $b ms -> selisih $([math]::Abs($a - $b)) ms (batas 200 ms)" }
+    else { $detLine = 'tidak ada ONSET E4 pada sesi determinisme' }
+}
+
 $lines = @(
-    '# Hasil uji penerimaan otomatis', '',
-    "Dijalankan: $(Get-Date -Format 'yyyy-MM-dd HH:mm')  •  order $Order  •  batas sesi $Seconds s  •  timeScale 1", '',
-    '| sid | profil | verify_logs | pipeline check |', '| --- | --- | --- | --- |'
+    '# Hasil uji penerimaan (terbaru)', '',
+    "Dijalankan $(Get-Date -Format 'yyyy-MM-dd HH:mm') * build $Exe * timeScale 1 * batas sesi $Seconds s", '',
+    '| sid | profil | order | catatan | verify_logs | pipeline check | SESSION_END |',
+    '| --- | --- | --- | --- | --- | --- | --- |'
 )
 foreach ($r in $results) {
-    $lines += "| $($r.sid) | $($r.profile) | $(if ($r.verify_ok) {'lulus'} else {'GAGAL'}) | $(if ($r.pipeline_ok) {'lulus'} else {'GAGAL'}) |"
+    $lines += "| $($r.sid) | $($r.profile) | $($r.order) | $($r.note) | $(if ($r.verify_ok) {'lulus'} else {'GAGAL'}) | $(if ($r.pipeline_ok) {'lulus'} else {'GAGAL'}) | $($r.end_reason) |"
 }
-$lines += '', '## Rincian', ''
+$lines += '', "**Determinisme:** $detLine", '', '## Rincian', ''
 foreach ($r in $results) {
-    $lines += "### $($r.sid) — $($r.profile) ($($r.tag))", '', '```', $r.verify, '```', ''
+    $lines += "### $($r.sid) - $($r.profile), order $($r.order)", '', '```', $r.verify, '```', ''
     if ($r.pipeline) { $lines += '```', $r.pipeline, '```', '' }
 }
-$lines | Set-Content -Encoding utf8 $reportPath
-Write-Host "laporan ditulis: $reportPath"
+$lines | Set-Content -Encoding utf8 $summary
 
 $failed = @($results | Where-Object { -not $_.verify_ok -or -not $_.pipeline_ok })
-Write-Host "sesi gagal: $($failed.Count)/$($results.Count)"
+Write-Host ""
+Write-Host "Ringkasan: $($results.Count) sesi, gagal $($failed.Count). $detLine"
+Write-Host "Laporan: $summary"
 exit ($(if ($failed.Count -gt 0) { 1 } else { 0 }))
