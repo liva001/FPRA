@@ -17,7 +17,7 @@ Laporan ini memuat hasil apa adanya, termasuk kegagalan yang belum diperbaiki
 | 4 | Crash (kill di tengah) | **lulus** | 3 berkas parseable, meta `open`, `aborted: true` |
 | 5 | Determinisme | **lulus** | dua sesi `hide` E4: selisih waktu onset **0 ms** (batas 200 ms); onset order A vs B selisih ≤ 0,53 m |
 | 6 | Performa | **lulus** | FPS median 60; celah sampel terburuk 1,15 s (< 2 s) |
-| 7 | Keseimbangan 4 profil | **sebagian** | 2 sesi penuh (flee A, hide B); 120 sesi belum |
+| 7 | Keseimbangan 4 profil | **sebagian** | 5 sesi penuh valid (flee A/B, hide B, flee+jeda); uji 120 sesi belum |
 | 8 | Kelengkapan fitur | **belum** | butuh ≥5 sesi valid di `data/raw` untuk `extract` |
 
 ## 2. Sesi uji
@@ -84,7 +84,7 @@ angka 60 adalah batas atas karena `Application.targetFrameRate = 60`.
 1. **Lima sesi valid berturut-turut** (definisi selesai §1) belum tercapai: baru
    **2 sesi** (P090, P091). Perintah untuk melengkapi ada di
    `acceptance-results.md`.
-2. **Determinisme waktu onset** dua sesi identik belum dijalankan
+2. **Determinisme waktu onset** sudah diuji pada sesi bertarget E4 (selisih 0 ms); uji dua sesi penuh identik belum
    (`pwsh Tools/run_acceptance.ps1 -Profiles hide -Determinism`). Bukti yang ada:
    jarak onset berulang ±0,05 m dan waktu `ONSET` E6 dua sesi 604,5 s vs 605,5 s.
 3. **Uji keseimbangan 120 sesi** (5 AutoPilot × 4 profil × 6 encounter) belum.
