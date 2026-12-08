@@ -113,3 +113,9 @@ docs/                  telemetry-contract.md, qa-report.md, level-audit.md, CHAN
 
 Rincian angka ada di [`docs/qa-report.md`](docs/qa-report.md) dan
 [`docs/acceptance-results.md`](docs/acceptance-results.md).
+
+## 7. Panduan lengkap pengumpulan & pengolahan data
+
+Mulai dari uji penerimaan mesin, pilot 10 orang, penguncian ambang, pengumpulan
+85 sesi, sampai tabel RM1–RM4: [`docs/panduan-pengumpulan-dan-pengolahan-data.md`](docs/panduan-pengumpulan-dan-pengolahan-data.md).
+Ringkasan urutan pilot ada di [`docs/pilot-runbook.md`](docs/pilot-runbook.md).
