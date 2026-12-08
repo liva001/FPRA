@@ -1,5 +1,25 @@
 # Hasil uji penerimaan otomatis
 
+## Uji penerimaan sesi penuh (batch terbaru, 2026-12-08)
+
+| sid | order | profil | durasi | encounter | verify_logs | pipeline check |
+| --- | --- | --- | --- | --- | --- | --- |
+| **P060-S01** | A | flee | 596 s | **6/6** | 0 pelanggaran | **valid: true** |
+| **P064-S01** | B | flee | 524 s | **6/6** (E6→E1) | 0 pelanggaran | **valid: true** |
+| P063-S01 | A | approach | 554 s (dipotong) | 3/6 | — | tidak valid (QA: profil approach lambat, banyak tangkapan) |
+| P062-S01 | A | freeze | 569 s (dipotong) | 3/6 | — | tidak valid (QA: profil freeze lambat) |
+
+**Determinisme:** dua sesi `hide` yang dimulai dari E4 (`-start-encounter E4`):
+`ONSET − ENCOUNTER_START` = **5394 ms vs 5394 ms → selisih 0 ms** (batas 200 ms). **Lulus.**
+
+Catatan: profil `approach`/`freeze` pada AutoPilot menghabiskan waktu di dalam encounter
+(tertangkap berulang, lalu menunggu timeout 150 s), sehingga tidak menyelesaikan 6
+encounter dalam batas 900–1200 s. Itu keterbatasan alat QA, bukan game; kategori
+freeze/fight tetap terukur dari sampel dan sudah diuji pada sesi bertarget
+(P096: E2/E3, `pz_*` terisi, onset selisih 17 ms) dan sesi penuh P095 (jeda 4 s).
+
+## Riwayat sesi penuh sebelumnya
+
 Dijalankan 2026-12-07 dengan build `Build/FPRA.exe` (StandaloneWindows64,
 Unity 2022.3.62f3, commit `82c0088`), `-batchmode -nographics`, **timeScale 1**
 (tanpa percepatan), AutoPilot tanpa manusia.

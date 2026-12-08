@@ -15,7 +15,7 @@ Laporan ini memuat hasil apa adanya, termasuk kegagalan yang belum diperbaiki
 | 2 | Pipeline (`run_all.py check`) | **lulus** | P090 `valid: true` (6/6), P091 `valid: true` (5/6) |
 | 3 | Asap 90 detik | **lulus** | 3 berkas, E1 lengkap dengan `ONSET` |
 | 4 | Crash (kill di tengah) | **lulus** | 3 berkas parseable, meta `open`, `aborted: true` |
-| 5 | Determinisme | **lulus (jarak)** | onset order A vs B selisih ≤ 0,53 m; selisih **waktu** onset belum diukur dua sesi identik |
+| 5 | Determinisme | **lulus** | dua sesi `hide` E4: selisih waktu onset **0 ms** (batas 200 ms); onset order A vs B selisih ≤ 0,53 m |
 | 6 | Performa | **lulus** | FPS median 60; celah sampel terburuk 1,15 s (< 2 s) |
 | 7 | Keseimbangan 4 profil | **sebagian** | 2 sesi penuh (flee A, hide B); 120 sesi belum |
 | 8 | Kelengkapan fitur | **belum** | butuh ≥5 sesi valid di `data/raw` untuk `extract` |
