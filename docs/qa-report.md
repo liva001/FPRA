@@ -145,6 +145,7 @@ dibuat** (opsi a). Perubahan yang sudah masuk build:
 | Koridor kabur + portal di mulutnya | `fl_route_escape=1` pada keenam encounter P095 (sebelumnya selalu 0) |
 | Latch visibilitas 150 ms (onset event ↔ sampel) | P096/E2: selisih onset pipeline vs event **17 ms** (sebelumnya 11,6 s) |
 | Penyelesaian level berbasis posisi (bukan hanya trigger) | P099: `SESSION_END reason=complete`, meta `closed` |
+| Gerbang akhir tidak boleh menutup level saat encounter masih aktif | P060: `ENCOUNTER_END E6` tercatat, `SESSION_END reason=complete` |
 | Debrief auto-end memakai waktu nyata (bukan `Invoke` dengan `timeScale=0`) | P099: sesi tertutup 4 s setelah encounter terakhir |
 
 Sesi P095-S01 (6/6 encounter, dengan jeda dan koridor kabur): `verify_logs`

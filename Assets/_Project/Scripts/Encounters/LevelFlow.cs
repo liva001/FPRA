@@ -128,6 +128,12 @@ namespace FfhfGame.Encounters
 
         public void NotifyLevelComplete()
         {
+            // Jangan menutup level saat encounter masih berjalan: gerbang akhir
+            // bisa tersentuh dari dalam zona (mis. E6) dan membuat ENCOUNTER_END
+            // tidak pernah tercatat.
+            if (FfhfTelemetry.TelemetryState.CurrentEncounter != null) return;
+            if (_levelCompleted) return;
+            _levelCompleted = true;
             if (SessionFlow.Instance != null) SessionFlow.Instance.NotifyLevelFinished();
         }
 
@@ -154,11 +160,7 @@ namespace FfhfGame.Encounters
 
             bool north = SessionConfig.OrderCondition != "B" && _player.position.z >= finishZNorth;
             bool south = SessionConfig.OrderCondition == "B" && _player.position.z <= finishZSouth;
-            if (north || south)
-            {
-                _levelCompleted = true;
-                NotifyLevelComplete();
-            }
+            if (north || south) NotifyLevelComplete();
         }
 
         bool _levelCompleted;
