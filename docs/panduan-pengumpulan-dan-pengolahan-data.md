@@ -1,6 +1,6 @@
 # Panduan Pengumpulan & Pengolahan Data — FPRA (FFHF × Big Five)
 
-**Untuk** Alfarizi Aziz · **Proyek** Game horor sebagai instrumen ukur FFHF ·
+**Untuk** Muhammad Khalifa Buana · **Proyek** Game horor sebagai instrumen ukur FFHF ·
 **Build acuan** `v1.1.0-rc` (commit `f65ebdc`)
 
 Dokumen ini adalah alur kerja lengkap: dari memastikan instrumen bekerja, mengambil
