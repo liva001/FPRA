@@ -1,8 +1,7 @@
 # FPRA — instrumen game horor untuk pemodelan FFHF × Big Five
 
-Implementasi `PROMPT_UNITY_GAME_MULTIAGEN.md` (7 peran: T, C, P, D, L, Q, I) di
-proyek Unity ini. **Game adalah instrumen ukur**, bukan produk: prioritasnya
-adalah log yang valid, bukan hiburan.
+Implementasi `Tugas Akhir Metodologi Penilitian` 
+**Game adalah instrumen ukur**, bukan produk
 
 - Unity **2022.3.62f3** (LTS), Windows Standalone x64, Built-in RP, Linear, 1920×1080
 - Tanpa paket pihak ketiga, tanpa aset berbayar, tanpa audio eksternal (bunyi dibuat
